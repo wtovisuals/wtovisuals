@@ -3,13 +3,13 @@ const ctx = canvas.getContext('2d');
 
 // Load images
 const leftPaddleImg = new Image();
-leftPaddleImg.src = 'ChatGPT Image May 17, 2025 at 06_36_21 PM.00_00_00_00.Still001.png';
+leftPaddleImg.src = 'assets/pong-captain-chicken-256.webp';
 
 const rightPaddleImg = new Image();
-rightPaddleImg.src = 'ChatGPT Image May 17, 2025 at 06_17_26 PM.png';
+rightPaddleImg.src = 'assets/pong-superfast-jellyfish-256.webp';
 
 const ballImg = new Image();
-ballImg.src = 'chickenleg.png';
+ballImg.src = 'assets/pong-ball-128.webp';
 
 // Sizes
 const leftPaddleSize  = { width: 120, height: 120 };
@@ -151,18 +151,17 @@ function update() {
   // Scoring
   if (ball.x < 0) {
     player2.score++;
+    scorePlayer2.textContent = player2.score;
     animateScore('scorePlayer2');
     resetBall();
   }
   if (ball.x + ballSize > canvas.width) {
     player1.score++;
+    scorePlayer1.textContent = player1.score;
     animateScore('scorePlayer1');
     resetBall();
   }
 
-  // Update score display
-  document.getElementById('scorePlayer1').textContent = player1.score;
-  document.getElementById('scorePlayer2').textContent = player2.score;
 }
 // Reset ball after point
 function resetBall() {
@@ -192,10 +191,34 @@ function animateScore(id) {
 
 // Game loop
 function loop() {
+  if (!running) return;
   update();
   draw();
-  requestAnimationFrame(loop);
+  frameId = requestAnimationFrame(loop);
 }
+
+const scorePlayer1 = document.getElementById('scorePlayer1');
+const scorePlayer2 = document.getElementById('scorePlayer2');
+let running = false;
+let frameId = 0;
+let canvasVisible = true;
+
+function syncLoop() {
+  const shouldRun = canvasVisible && !document.hidden;
+  if (shouldRun === running) return;
+  running = shouldRun;
+  if (running) frameId = requestAnimationFrame(loop);
+  else cancelAnimationFrame(frameId);
+}
+
+if ('IntersectionObserver' in window) {
+  const observer = new IntersectionObserver(([entry]) => {
+    canvasVisible = entry.isIntersecting;
+    syncLoop();
+  });
+  observer.observe(canvas);
+}
+document.addEventListener('visibilitychange', syncLoop);
 
 // Keyboard controls
 document.addEventListener('keydown', e => {
@@ -224,4 +247,4 @@ function handleTouch(e) {
 }
 
 // Start
-loop();
+syncLoop();

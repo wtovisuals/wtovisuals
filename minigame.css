@@ -1,5 +1,5 @@
 #pongCanvas {
-  background-image: url('bg.png');
+  background-image: url('assets/pong-background-1536.webp');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -149,4 +149,3 @@
   }
   .game-container { margin: 0.5rem; }
 }
-
