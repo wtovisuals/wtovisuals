@@ -119,7 +119,7 @@
 
   // The display face appears throughout the first content section. Loading it
   // under the existing screen prevents a visible fallback-font swap.
-  if (document.fonts?.load) document.fonts.load('900 16px "Pitch Black"').then(markReady, markReady);
+  if (document.fonts?.load) document.fonts.load('400 16px pitch').then(markReady, markReady);
   else markReady();
 
   // The paper is already requested by CSS. Decoding the same URL reuses its browser cache.
