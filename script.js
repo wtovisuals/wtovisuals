@@ -81,6 +81,17 @@ function setGalleryImageSource(image, source) {
   } else image.src = source;
 }
 
+function createUiIcon(name) {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+  svg.classList.add('ui-icon');
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  use.setAttribute('href', `#icon-${name}`);
+  svg.append(use);
+  return svg;
+}
+
 const playlist = document.querySelector('#video-playlist');
 const videoEmbed = document.querySelector('#video-embed');
 const videoPoster = document.querySelector('#video-poster');
@@ -153,7 +164,7 @@ function renderPlaylist() {
     if (video.kind !== 'upcoming') {
       const action = document.createElement('span');
       action.className = 'playlist-action';
-      action.textContent = 'VIEW VIDEO ↗';
+      action.append('VIEW VIDEO ', createUiIcon('arrow-up-right'));
       action.setAttribute('aria-hidden', 'true');
       thumb.append(action);
     }
@@ -290,7 +301,7 @@ function startSelectedVideo() {
       events: {
         onReady() {
           playerReady = true;
-          if (playRequested) updatePlayerVideo(true);
+          updatePlayerVideo(playRequested);
         },
         onStateChange(event) {
           if (!playRequested || !playerEventMatchesSelection(event)) return;
@@ -361,7 +372,7 @@ function renderCollections() {
     thumb.append(image);
     const action = document.createElement('span');
     action.className = 'playlist-action';
-    action.textContent = 'VIEW PLAYLIST ↗';
+    action.append('VIEW PLAYLIST ', createUiIcon('arrow-up-right'));
     action.setAttribute('aria-hidden', 'true');
     thumb.append(action);
 
@@ -380,10 +391,23 @@ function renderCollections() {
 }
 
 renderCollections();
+const mobileVideoLayout = window.matchMedia('(max-width: 699px)');
+const videoTheater = document.querySelector('#video-theater');
+const siteHeader = document.querySelector('.site-header');
+
 playlist.addEventListener('click', (event) => {
   const card = event.target.closest('button.playlist-card');
   if (!card || !playlist.contains(card)) return;
   setActiveVideo(Number(card.dataset.index));
+  if (!mobileVideoLayout.matches) return;
+  window.requestAnimationFrame(() => {
+    if (!mobileVideoLayout.matches) return;
+    const headerBottom = siteHeader.getBoundingClientRect().bottom;
+    let playerTop = 0;
+    for (let node = videoTheater; node; node = node.offsetParent) playerTop += node.offsetTop;
+    const top = Math.max(0, playerTop - headerBottom - 8);
+    window.scrollTo({ top, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
 });
 
 const menuToggle = document.querySelector('.menu-toggle');

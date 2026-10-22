@@ -718,6 +718,13 @@ a {
 
 /* ---------------- Footer ---------------- */
 
+.footer__legal a {
+  margin-left: 0.5rem;
+  text-decoration: underline;
+  text-decoration-color: var(--red);
+  text-underline-offset: 0.2em;
+}
+
 .site-footer {
   background: #000;
   color: var(--white);
