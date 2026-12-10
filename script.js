@@ -5,7 +5,7 @@ const projects = [
   { id: 'pirate-jet', youtubeId: '8OZEMWeqWe0', thumbnail: 'assets/videos/pirate-jet.jpg', title: 'Gorillaz - Pirate Jet (Lyric Video)', album: 'Plastic Beach', albumRelease: { year: 2010 }, albumArt: 'assets/album-plastic-beach-128.webp', kind: 'embedded' },
   { id: 'ghost-train', youtubeId: 'lWi6R89nRHo', thumbnail: 'assets/videos/ghost-train.jpg', title: 'Gorillaz - Ghost Train (Lyric Video)', album: 'G-Sides', albumRelease: { year: 2001 }, albumArt: 'assets/album-g-sides-128.webp', kind: 'embedded' },
   { id: 'shes-my-collar', youtubeId: '3ifzNi01DyM', thumbnail: 'assets/videos/shes-my-collar.jpg', title: "Gorillaz - She's My Collar (feat. Kali Uchis) (Lyric Video)", album: 'Humanz', albumRelease: { year: 2017 }, albumArt: 'assets/album-humanz-128.webp', kind: 'embedded' },
-  { id: 'unannounced-1', title: 'Coming Soon', meta: 'UNANNOUNCED', album: 'Unannounced', albumArt: null, kind: 'upcoming' },
+  { id: 'chalk-tablet-towers', youtubeId: 'aa5CDXZOUSw', thumbnail: 'https://i.ytimg.com/vi/aa5CDXZOUSw/maxresdefault.jpg', highResolutionThumbnail: true, title: 'Gorillaz - Chalk Tablet Towers (Lyric Video)', album: 'Song Machine, Season One: Strange Timez', albumLabel: 'Song Machine', albumRelease: { year: 2020 }, albumArt: 'https://vulpecamusic.com/assets/img/albums/bd/bd8866c2-3d48-4c4e-97d8-442ec2792b40.webp', kind: 'embedded' },
   { id: 'unannounced-2', title: 'Coming Soon', meta: 'UNANNOUNCED', album: 'Unannounced', albumArt: null, kind: 'upcoming' },
   { id: 'unannounced-3', title: 'Coming Soon', meta: 'UNANNOUNCED', album: 'Unannounced', albumArt: null, kind: 'upcoming' }
 ];
@@ -13,9 +13,9 @@ const videos = projects.map((project, originalIndex) => ({ ...project, originalI
   .sort((a, b) => (a.albumRelease?.year ?? Infinity) - (b.albumRelease?.year ?? Infinity) || a.originalIndex - b.originalIndex);
 
 const featuredUpload = {
-  youtubeId: 'DdNT9U4VzHI',
-  url: 'https://www.youtube.com/watch?v=DdNT9U4VzHI',
-  title: 'Gorillaz - Casablanca ft. Paul Simonon and Johnny Marr (Lyric Video)'
+  youtubeId: 'aa5CDXZOUSw',
+  url: 'https://www.youtube.com/watch?v=aa5CDXZOUSw',
+  title: 'Gorillaz - Chalk Tablet Towers (Lyric Video)'
 };
 
 // Titles, IDs, and covers verified against the official channel and playlist pages.
@@ -33,8 +33,9 @@ function youtubeThumbnail(id, quality = 'hqdefault') {
   return `https://i.ytimg.com/vi/${id}/${quality}.jpg`;
 }
 
-function setYouTubeThumbnail(image, id, onUnavailable, onReady) {
-  const qualities = ['hqdefault', 'mqdefault'];
+const highResolutionThumbnailQualities = ['maxresdefault', 'sddefault', 'hqdefault', 'mqdefault'];
+
+function setYouTubeThumbnail(image, id, onUnavailable, onReady, qualities = ['hqdefault', 'mqdefault'], setInitialSource = (src) => { image.src = src; }) {
   let qualityIndex = 0;
   let settled = false;
   function fallback() {
@@ -42,21 +43,29 @@ function setYouTubeThumbnail(image, id, onUnavailable, onReady) {
     if (++qualityIndex < qualities.length) image.src = youtubeThumbnail(id, qualities[qualityIndex]);
     else {
       settled = true;
+      cleanup();
       onUnavailable?.();
       onReady?.();
     }
   }
-  image.addEventListener('error', fallback);
-  image.addEventListener('load', () => {
+  function loaded() {
     if (settled) return;
     // YouTube can return a 120px placeholder with HTTP 200 for a missing image.
     if (image.naturalWidth <= 120) fallback();
     else {
       settled = true;
+      cleanup();
       onReady?.();
     }
-  });
-  image.src = youtubeThumbnail(id);
+  }
+  function cleanup() {
+    image.removeEventListener('error', fallback);
+    image.removeEventListener('load', loaded);
+  }
+  image.addEventListener('error', fallback);
+  image.addEventListener('load', loaded);
+  setInitialSource(youtubeThumbnail(id, qualities[0]));
+  return cleanup;
 }
 
 // Native lazy loading alone can request galleries several screens below the fold.
@@ -122,7 +131,9 @@ function renderPlaylist() {
       image.alt = `${video.title} video thumbnail`;
       image.width = 1280;
       image.height = 720;
-      setGalleryImageSource(image, video.thumbnail);
+      if (video.highResolutionThumbnail) {
+        setYouTubeThumbnail(image, video.youtubeId, undefined, undefined, highResolutionThumbnailQualities, (src) => setGalleryImageSource(image, src));
+      } else setGalleryImageSource(image, video.thumbnail);
       thumb.append(image);
     } else {
       thumb.className += ' playlist-thumb--upcoming';
@@ -157,7 +168,8 @@ function renderPlaylist() {
     badgeLabel.textContent = video.albumArt ? 'FROM THE ALBUM' : 'ALBUM';
     const badgeName = document.createElement('span');
     badgeName.className = 'album-badge-name';
-    badgeName.textContent = video.album;
+    badgeName.textContent = video.albumLabel || video.album;
+    if (video.albumLabel) badgeName.title = video.album;
     badgeCopy.append(badgeLabel, badgeName);
     badge.append(badgeCopy);
     thumb.append(badge);
@@ -184,6 +196,7 @@ function renderPlaylist() {
 }
 
 let activeVideoIndex = -1;
+let cancelPosterThumbnail = null;
 let youtubePlayer = null;
 let playerReady = false;
 let playerState = 'idle';
@@ -334,7 +347,11 @@ function setActiveVideo(index) {
     playRequested = false;
     if (playerReady) youtubePlayer.stopVideo();
     activeVideoIndex = index;
-    videoPoster.src = video.thumbnail;
+    cancelPosterThumbnail?.();
+    cancelPosterThumbnail = null;
+    if (video.highResolutionThumbnail) {
+      cancelPosterThumbnail = setYouTubeThumbnail(videoPoster, video.youtubeId, undefined, undefined, highResolutionThumbnailQualities);
+    } else videoPoster.src = video.thumbnail;
     videoPlay.setAttribute('aria-label', `Play ${video.title}`);
     activeNumber.textContent = String(index + 1).padStart(2, '0');
     activeTitle.textContent = video.title;
@@ -633,7 +650,8 @@ function initFeaturedUploadDock() {
       () => {
         window.clearTimeout(fallback);
         dock.classList.add('is-ready');
-      }
+      },
+      highResolutionThumbnailQualities
     );
   };
   if (document.documentElement.classList.contains('is-loading')) {
