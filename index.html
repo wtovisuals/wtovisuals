@@ -59,9 +59,9 @@
       }
     </script>
     <link rel="stylesheet" href="https://use.typekit.net/iwo8gbs.css">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=ctt-feature-1">
     <script src="preloader.js" defer></script>
-    <script src="script.js" defer></script>
+    <script src="script.js?v=ctt-feature-1" defer></script>
     <script src="aggressive-dust.js" defer></script>
   </head>
   <body id="top">
@@ -113,7 +113,28 @@
           </h1>
           <div class="hero-actions">
             <a class="button button-light" href="mailto:willtoldiges@gmail.com">CONTACT <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"/></svg></a>
-            <a class="button button-outline" href="#work">VIEW WORK <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-down"/></svg></a>
+            <a class="button button-outline" href="#featured">VIEW WORK <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-down"/></svg></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="featured-video" id="featured" aria-labelledby="featured-title">
+        <div class="content-wrap featured-video-grid">
+          <div class="featured-video-copy" data-reveal>
+            <p class="eyebrow">FEATURED UPLOAD</p>
+            <h2 class="work-title featured-video-title" id="featured-title">CHALK TABLET TOWERS</h2>
+            <p class="featured-video-meta">GORILLAZ <span aria-hidden="true">/</span> LYRIC VIDEO</p>
+            <p class="featured-video-album">From Song Machine, Season One: Strange Timez</p>
+            <a class="button button-black featured-video-link" href="https://www.youtube.com/watch?v=aa5CDXZOUSw" target="_blank" rel="noopener noreferrer">WATCH ON YOUTUBE <svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-arrow-up-right"/></svg></a>
+          </div>
+          <div class="featured-video-media" data-reveal>
+            <div class="theater" id="featured-theater">
+              <img class="theater-poster" id="featured-poster" width="1280" height="720" alt="Chalk Tablet Towers video thumbnail" loading="lazy" decoding="async">
+              <div class="theater-embed" id="featured-embed" hidden></div>
+              <button class="theater-play" id="featured-play" type="button" aria-label="Play Gorillaz - Chalk Tablet Towers (Lyric Video)" aria-describedby="featured-privacy-note" hidden><svg class="ui-icon" aria-hidden="true" focusable="false"><use href="#icon-play"/></svg><span>PLAY VIDEO</span></button>
+              <noscript><a class="theater-play" href="https://www.youtube.com/watch?v=aa5CDXZOUSw" target="_blank" rel="noopener noreferrer">WATCH VIDEO</a></noscript>
+            </div>
+            <p class="video-provider-note" id="featured-privacy-note">Playing loads YouTube and may set Google cookies, including for ads. <a href="privacy.html">Privacy details</a></p>
           </div>
         </div>
       </section>
@@ -178,11 +199,11 @@
     </footer>
 
     <aside class="recent-upload-dock" aria-label="Featured upload">
-      <a class="recent-upload-link" target="_blank" rel="noopener noreferrer">
+      <a class="recent-upload-link" href="https://www.youtube.com/watch?v=aa5CDXZOUSw" target="_blank" rel="noopener noreferrer">
         <img class="recent-upload-image" width="1280" height="720" loading="lazy" decoding="async" fetchpriority="low" alt="">
         <span class="recent-upload-copy">
           <span class="recent-upload-label">FEATURED UPLOAD</span>
-          <span class="recent-upload-title"></span>
+          <span class="recent-upload-title">Gorillaz - Chalk Tablet Towers (Lyric Video)</span>
         </span>
         <span class="recent-upload-arrow" aria-hidden="true"><svg class="ui-icon"><use href="#icon-arrow-up-right"/></svg></span>
       </a>
