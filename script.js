@@ -12,10 +12,11 @@ const projects = [
 const videos = projects.map((project, originalIndex) => ({ ...project, originalIndex }))
   .sort((a, b) => (a.albumRelease?.year ?? Infinity) - (b.albumRelease?.year ?? Infinity) || a.originalIndex - b.originalIndex);
 
+const featuredProject = projects.find((project) => project.id === 'chalk-tablet-towers');
 const featuredUpload = {
-  youtubeId: 'aa5CDXZOUSw',
-  url: 'https://www.youtube.com/watch?v=aa5CDXZOUSw',
-  title: 'Gorillaz - Chalk Tablet Towers (Lyric Video)'
+  youtubeId: featuredProject.youtubeId,
+  url: `https://www.youtube.com/watch?v=${featuredProject.youtubeId}`,
+  title: featuredProject.title
 };
 
 // Titles, IDs, and covers verified against the official channel and playlist pages.
@@ -286,6 +287,7 @@ function updatePlayerVideo(play) {
 function startSelectedVideo() {
   const video = videos[activeVideoIndex];
   if (!video?.youtubeId || playerState === 'initializing') return;
+  stopFeaturedVideo();
   playRequested = true;
   const request = ++playerRequest;
   setPlayerState('initializing');
@@ -633,6 +635,42 @@ function initScrollReveals() {
   });
 }
 
+function stopFeaturedVideo() {
+  const embed = document.querySelector('#featured-embed');
+  if (!embed || !embed.firstElementChild) return;
+  embed.replaceChildren();
+  embed.hidden = true;
+  document.querySelector('#featured-poster').hidden = false;
+  document.querySelector('#featured-play').hidden = false;
+}
+
+function initFeaturedVideo() {
+  const poster = document.querySelector('#featured-poster');
+  const embed = document.querySelector('#featured-embed');
+  const play = document.querySelector('#featured-play');
+  if (!poster || !embed || !play) return;
+  setYouTubeThumbnail(poster, featuredUpload.youtubeId, () => poster.removeAttribute('src'), undefined, highResolutionThumbnailQualities, (src) => setGalleryImageSource(poster, src));
+  play.hidden = false;
+  play.addEventListener('click', () => {
+    ++playerRequest;
+    playRequested = false;
+    if (playerReady) youtubePlayer.stopVideo();
+    setPlayerState('idle');
+    const iframe = document.createElement('iframe');
+    const params = new URLSearchParams({ autoplay: '1', playsinline: '1', controls: '1', rel: '0' });
+    iframe.src = `https://www.youtube.com/embed/${featuredUpload.youtubeId}?${params}`;
+    iframe.title = featuredUpload.title;
+    iframe.allow = 'autoplay; encrypted-media; picture-in-picture';
+    iframe.referrerPolicy = 'strict-origin-when-cross-origin';
+    iframe.allowFullscreen = true;
+    embed.replaceChildren(iframe);
+    embed.hidden = false;
+    poster.hidden = true;
+    play.hidden = true;
+    iframe.focus();
+  });
+}
+
 function initFeaturedUploadDock() {
   const dock = document.querySelector('.recent-upload-dock');
   if (!dock) return;
@@ -673,6 +711,8 @@ function initFeaturedUploadDock() {
       });
       dock.classList.toggle('is-gallery-visible', visibleGalleries.size > 0);
     }, { threshold: 0, rootMargin: '0px 0px -2px 0px' });
+    const featuredSection = document.querySelector('.featured-video');
+    if (featuredSection) galleryObserver.observe(featuredSection);
     galleryObserver.observe(document.querySelector('.work'));
     galleryObserver.observe(document.querySelector('.collections'));
   }
@@ -680,4 +720,5 @@ function initFeaturedUploadDock() {
 
 initGrainAnimation();
 initScrollReveals();
+initFeaturedVideo();
 initFeaturedUploadDock();
