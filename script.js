@@ -6,13 +6,13 @@ const projects = [
   { id: 'ghost-train', youtubeId: 'lWi6R89nRHo', thumbnail: 'assets/videos/ghost-train.jpg', title: 'Gorillaz - Ghost Train (Lyric Video)', album: 'G-Sides', albumRelease: { year: 2001 }, albumArt: 'assets/album-g-sides-128.webp', kind: 'embedded' },
   { id: 'shes-my-collar', youtubeId: '3ifzNi01DyM', thumbnail: 'assets/videos/shes-my-collar.jpg', title: "Gorillaz - She's My Collar (feat. Kali Uchis) (Lyric Video)", album: 'Humanz', albumRelease: { year: 2017 }, albumArt: 'assets/album-humanz-128.webp', kind: 'embedded' },
   { id: 'chalk-tablet-towers', youtubeId: 'aa5CDXZOUSw', thumbnail: 'https://i.ytimg.com/vi/aa5CDXZOUSw/maxresdefault.jpg', highResolutionThumbnail: true, title: 'Gorillaz - Chalk Tablet Towers (Lyric Video)', album: 'Song Machine, Season One: Strange Timez', albumLabel: 'Song Machine', albumRelease: { year: 2020 }, albumArt: 'https://vulpecamusic.com/assets/img/albums/bd/bd8866c2-3d48-4c4e-97d8-442ec2792b40.webp', kind: 'embedded' },
-  { id: 'unannounced-2', title: 'Coming Soon', meta: 'UNANNOUNCED', album: 'Unannounced', albumArt: null, kind: 'upcoming' },
+  { id: 'oil', youtubeId: 'Ekw1sV5Leno', thumbnail: 'https://i.ytimg.com/vi/Ekw1sV5Leno/maxresdefault.jpg', highResolutionThumbnail: true, title: 'Gorillaz - Oil (feat. Stevie Nicks) (Lyric Video)', album: 'Cracker Island', albumRelease: { year: 2023 }, albumArt: 'https://prod-v2-assets.wmg.jp/uploads/Cracker_Island_640_728e131e0e.jpg', kind: 'embedded' },
   { id: 'unannounced-3', title: 'Coming Soon', meta: 'UNANNOUNCED', album: 'Unannounced', albumArt: null, kind: 'upcoming' }
 ];
 const videos = projects.map((project, originalIndex) => ({ ...project, originalIndex }))
   .sort((a, b) => (a.albumRelease?.year ?? Infinity) - (b.albumRelease?.year ?? Infinity) || a.originalIndex - b.originalIndex);
 
-const featuredProject = projects.find((project) => project.id === 'chalk-tablet-towers');
+const featuredProject = projects.find((project) => project.id === 'oil');
 const featuredUpload = {
   youtubeId: featuredProject.youtubeId,
   url: `https://www.youtube.com/watch?v=${featuredProject.youtubeId}`,
