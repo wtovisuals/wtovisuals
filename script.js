@@ -12,11 +12,12 @@ const projects = [
 const videos = projects.map((project, originalIndex) => ({ ...project, originalIndex }))
   .sort((a, b) => (a.albumRelease?.year ?? Infinity) - (b.albumRelease?.year ?? Infinity) || a.originalIndex - b.originalIndex);
 
-const featuredProject = projects.find((project) => project.id === 'oil');
+// The homepage feature is independent of the House of Kong track list.
+const featuredUrl = new URL(document.querySelector('.featured-video-link').href);
 const featuredUpload = {
-  youtubeId: featuredProject.youtubeId,
-  url: `https://www.youtube.com/watch?v=${featuredProject.youtubeId}`,
-  title: featuredProject.title
+  youtubeId: featuredUrl.searchParams.get('v'),
+  url: featuredUrl.href,
+  title: document.querySelector('.recent-upload-title').textContent.trim()
 };
 
 // Titles, IDs, and covers verified against the official channel and playlist pages.
@@ -678,7 +679,6 @@ function initFeaturedUploadDock() {
   const link = dock.querySelector('.recent-upload-link');
   link.href = featuredUpload.url;
   link.setAttribute('aria-label', `Watch the featured upload: ${featuredUpload.title}, opens in a new tab`);
-  dock.querySelector('.recent-upload-title').textContent = featuredUpload.title;
   const loadThumbnail = () => {
     const fallback = window.setTimeout(() => dock.classList.add('is-ready'), 4000);
     setYouTubeThumbnail(
